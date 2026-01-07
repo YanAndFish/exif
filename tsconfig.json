@@ -1,8 +1,8 @@
 {
   "extends": "@yafh/tsconfig/tsconfig.node.json",
   "compilerOptions": {
-    "noEmit": true,
-    "noUncheckedIndexedAccess": true
+    "noUncheckedIndexedAccess": true,
+    "noEmit": true
   },
   "include": [
     "src/**/*",
