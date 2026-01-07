@@ -1,0 +1,11 @@
+{
+  "extends": "@yafh/tsconfig/tsconfig.node.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "noUncheckedIndexedAccess": true
+  },
+  "include": [
+    "src/**/*",
+    "*.config.ts"
+  ]
+}
