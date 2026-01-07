@@ -9,4 +9,5 @@ export default defineConfig([{
   entry: ['src/cli.ts'],
   outDir: 'dist',
   format: ['esm', 'cjs'],
+  dts: false,
 }])

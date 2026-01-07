@@ -1,3 +1,5 @@
-console.log('Hello, world!')
+export { readExif } from './reader'
 
-export {}
+export type { ReadExifInput } from './reader'
+
+export type * from './types'

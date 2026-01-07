@@ -41,6 +41,9 @@
   "publishConfig": {
     "access": "public"
   },
+  "dependencies": {
+    "exifreader": "^4.34.0"
+  },
   "devDependencies": {
     "@antfu/eslint-config": "^6.7.3",
     "@types/node": "^25.0.3",

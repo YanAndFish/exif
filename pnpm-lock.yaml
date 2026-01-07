@@ -7,6 +7,10 @@ settings:
 importers:
 
   .:
+    dependencies:
+      exifreader:
+        specifier: ^4.34.0
+        version: 4.34.0
     devDependencies:
       '@antfu/eslint-config':
         specifier: ^6.7.3
@@ -27,7 +31,7 @@ importers:
         specifier: 0.19.0-beta.3
         version: 0.19.0-beta.3(synckit@0.11.11)(typescript@5.9.3)
       typescript:
-        specifier: ^5.9.3
+        specifier: ~5.9.3
         version: 5.9.3
 
 packages:
@@ -437,6 +441,10 @@ packages:
 
   '@vue/shared@3.5.26':
     resolution: {integrity: sha512-7Z6/y3uFI5PRoKeorTOSXKcDj0MSasfNNltcslbFrPpcw6aXRUALq4IfJlaTRspiWIUOEZbrpM+iQGmCOiWe4A==}
+
+  '@xmldom/xmldom@0.9.8':
+    resolution: {integrity: sha512-p96FSY54r+WJ50FIOsCOjyj/wavs8921hG5+kVMmZgKcvIKxMXHTrjNJvRgWa/zuX3B6t2lijLNFaOyuxUH+2A==}
+    engines: {node: '>=14.6'}
 
   '@yafh/tsconfig@0.3.2':
     resolution: {integrity: sha512-tmf1k22P6+CbYdiOGTAHDNSA+qd3LshWBd3JTYh7PvmKWAFLTFSmuGLPJplV6EK5CubM3YwH3yProEkchqdfYg==}
@@ -864,6 +872,9 @@ packages:
   esutils@2.0.3:
     resolution: {integrity: sha512-kVscqXk4OCp68SZ0dkgEKVi6/8ij300KBWTJq32P/dYeWTSwK41WyTxalN1eRmA5Z9UU/LX9D7FWSmV9SAYx6g==}
     engines: {node: '>=0.10.0'}
+
+  exifreader@4.34.0:
+    resolution: {integrity: sha512-trqk/G6mfxFAUyUdNOsghe51NAo+OQ8z/JGos6JLLHhapvwnWUzOwy82V1MliunCSzLmPMOOzhfequOYg/Aw4w==}
 
   exsolve@1.0.8:
     resolution: {integrity: sha512-LmDxfWXwcTArk8fUEnOfSZpHOJ6zOMUJKOtFLFqJLoKJetuQG874Uc7/Kki7zFLzYybmZhp1M7+98pfMqeX8yA==}
@@ -2024,6 +2035,9 @@ snapshots:
 
   '@vue/shared@3.5.26': {}
 
+  '@xmldom/xmldom@0.9.8':
+    optional: true
+
   '@yafh/tsconfig@0.3.2': {}
 
   acorn-jsx@5.3.2(acorn@8.15.0):
@@ -2497,6 +2511,10 @@ snapshots:
   estree-walker@2.0.2: {}
 
   esutils@2.0.3: {}
+
+  exifreader@4.34.0:
+    optionalDependencies:
+      '@xmldom/xmldom': 0.9.8
 
   exsolve@1.0.8: {}
 
