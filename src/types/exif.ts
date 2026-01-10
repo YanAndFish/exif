@@ -33,6 +33,22 @@ export interface ExposureInfo {
   flash?: string
   focalLengthMm?: number
   focalLength35mmEq?: number
+  /** 白平衡 */
+  whiteBalance?: string
+  /** 光源类型 */
+  lightSource?: string
+  /** 场景捕获类型 */
+  sceneCaptureType?: string
+  /** 感光度类型 */
+  sensitivityType?: string
+  /** 数码变焦比例 */
+  digitalZoomRatio?: number
+  /** 对比度 (Normal / Low / High) */
+  contrast?: string
+  /** 饱和度 (Normal / Low / High) */
+  saturation?: string
+  /** 锐度 (Normal / Soft / Hard) */
+  sharpness?: string
 }
 
 export interface DateTimeInfo {
@@ -50,6 +66,8 @@ export interface ImageInfo {
   height?: number
   orientation?: string
   colorSpace?: string
+  /** 场景类型 */
+  sceneType?: string
 }
 
 export interface GPSInfo {

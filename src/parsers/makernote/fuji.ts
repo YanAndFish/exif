@@ -1,4 +1,6 @@
+import type { Locale } from '../../i18n'
 import type { FujiVendorData } from '../../types'
+import { translate } from '../../i18n'
 import { bytesToDataView, parseIfd, toHexTagId } from './tiff'
 
 const FILM_MODE: Record<number, string> = {
@@ -62,7 +64,7 @@ function getNumber(tag: unknown): number | undefined {
   return undefined
 }
 
-export function parseFujiMakerNote(rawMakerNote: unknown): FujiVendorData | undefined {
+export function parseFujiMakerNote(rawMakerNote: unknown, locale: Locale = 'en'): FujiVendorData | undefined {
   if (!rawMakerNote || !Array.isArray(rawMakerNote))
     return undefined
 
@@ -87,18 +89,23 @@ export function parseFujiMakerNote(rawMakerNote: unknown): FujiVendorData | unde
 
   const filmMode = tags[0x1401]
   const filmCode = getNumber(filmMode?.value)
+  const filmName = filmCode !== undefined ? FILM_MODE[filmCode] : undefined
 
   const dynamicRange = tags[0x1400]
   const dynamicRangeCode = getNumber(dynamicRange?.value)
+  const dynamicRangeName = dynamicRangeCode !== undefined ? DYNAMIC_RANGE[dynamicRangeCode] : undefined
 
   const dynamicRangeSetting = tags[0x1402]
   const dynamicRangeSettingCode = getNumber(dynamicRangeSetting?.value)
+  const dynamicRangeSettingName = dynamicRangeSettingCode !== undefined ? DYNAMIC_RANGE_SETTING[dynamicRangeSettingCode] : undefined
 
   const focusMode = tags[0x1021]
   const focusModeCode = getNumber(focusMode?.value)
+  const focusModeName = focusModeCode !== undefined ? FOCUS_MODE[focusModeCode] : undefined
 
   const afMode = tags[0x1022]
   const afModeCode = getNumber(afMode?.value)
+  const afModeName = afModeCode !== undefined ? AF_MODE[afModeCode] : undefined
 
   const focusPixel = tags[0x1023]
   const focusPixelValue = focusPixel?.value
@@ -108,11 +115,11 @@ export function parseFujiMakerNote(rawMakerNote: unknown): FujiVendorData | unde
 
   return {
     vendor: 'fuji',
-    filmSimulation: filmCode !== undefined ? { code: filmCode, name: FILM_MODE[filmCode] } : undefined,
-    dynamicRange: dynamicRangeCode !== undefined ? { code: dynamicRangeCode, name: DYNAMIC_RANGE[dynamicRangeCode] } : undefined,
-    dynamicRangeSetting: dynamicRangeSettingCode !== undefined ? { code: dynamicRangeSettingCode, name: DYNAMIC_RANGE_SETTING[dynamicRangeSettingCode] } : undefined,
-    focusMode: focusModeCode !== undefined ? { code: focusModeCode, name: FOCUS_MODE[focusModeCode] } : undefined,
-    afMode: afModeCode !== undefined ? { code: afModeCode, name: AF_MODE[afModeCode] } : undefined,
+    filmSimulation: filmCode !== undefined ? { code: filmCode, name: translate('fujiFilmSimulation', filmName, locale) } : undefined,
+    dynamicRange: dynamicRangeCode !== undefined ? { code: dynamicRangeCode, name: translate('fujiDynamicRange', dynamicRangeName, locale) } : undefined,
+    dynamicRangeSetting: dynamicRangeSettingCode !== undefined ? { code: dynamicRangeSettingCode, name: translate('fujiDynamicRangeSetting', dynamicRangeSettingName, locale) } : undefined,
+    focusMode: focusModeCode !== undefined ? { code: focusModeCode, name: translate('fujiFocusMode', focusModeName, locale) } : undefined,
+    afMode: afModeCode !== undefined ? { code: afModeCode, name: translate('fujiAfMode', afModeName, locale) } : undefined,
     focusPixel: focusPixelXY,
     makerNoteTags,
   }

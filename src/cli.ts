@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 
+import type { Locale } from './i18n'
 import { writeFile } from 'node:fs/promises'
 import process from 'node:process'
+import { getSupportedLocales, isLocaleSupported } from './i18n'
 import { readExif } from './reader'
 
 type CliRecord = {
@@ -9,14 +11,16 @@ type CliRecord = {
 } & Awaited<ReturnType<typeof readExif>>
 
 function printHelp(): void {
+  const locales = getSupportedLocales().join(', ')
   // eslint-disable-next-line no-console
   console.log(`
-exif <file...> [--json] [--fields camera,exposure,vendor,...] [--output out.json]
+exif <file...> [--json] [--fields camera,exposure,vendor,...] [--output out.json] [--locale <lang>]
 
 选项:
   --json            以 JSON 输出到 stdout
   --fields <list>   仅输出指定字段（逗号分隔）。可选: camera,exposure,datetime,image,gps,focus,vendor,raw
   --output <path>   写入 JSON 到文件（会自动 pretty-print）
+  --locale <lang>   输出语言（可选: ${locales}），默认: en
   -h, --help        显示帮助
 `)
 }
@@ -26,11 +30,13 @@ function parseArgs(argv: string[]): {
   json: boolean
   fields?: string[]
   output?: string
+  locale: Locale
 } {
   const files: string[] = []
   let json = false
   let fields: string[] | undefined
   let output: string | undefined
+  let locale: Locale = 'en'
 
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]!
@@ -47,6 +53,17 @@ function parseArgs(argv: string[]): {
       i++
       output = v
     }
+    else if (a === '--locale') {
+      const v = argv[i + 1]
+      i++
+      if (v && isLocaleSupported(v)) {
+        locale = v
+      }
+      else {
+        const supported = getSupportedLocales().join(', ')
+        throw new Error(`不支持的语言: ${v}，可选: ${supported}`)
+      }
+    }
     else if (a === '-h' || a === '--help') {
       printHelp()
       process.exit(0)
@@ -59,7 +76,7 @@ function parseArgs(argv: string[]): {
     }
   }
 
-  return { files, json, fields, output }
+  return { files, json, fields, output, locale }
 }
 
 function applyFields(record: CliRecord, fields?: string[]): Record<string, unknown> {
@@ -117,7 +134,7 @@ function printHuman(record: CliRecord): void {
 }
 
 async function main(): Promise<void> {
-  const { files, json, fields, output } = parseArgs(process.argv.slice(2))
+  const { files, json, fields, output, locale } = parseArgs(process.argv.slice(2))
   if (files.length === 0) {
     printHelp()
     process.exit(1)
@@ -126,7 +143,7 @@ async function main(): Promise<void> {
   const records: CliRecord[] = []
   for (const file of files) {
     try {
-      const result = await readExif(file)
+      const result = await readExif(file, { locale })
       records.push({ file, ...result })
     }
     catch (error) {

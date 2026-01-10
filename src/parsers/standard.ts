@@ -186,6 +186,14 @@ export function parseStandard(tags: ExpandedTags): {
     flash: getString(exif?.Flash),
     focalLengthMm: getNumber(exif?.FocalLength),
     focalLength35mmEq: getFirstNumber(exif?.FocalLengthIn35mmFilm) ?? getNumber((tags.composite as any)?.FocalLength35efl),
+    whiteBalance: getString(exif?.WhiteBalance),
+    lightSource: getString(exif?.LightSource),
+    sceneCaptureType: getString(exif?.SceneCaptureType),
+    sensitivityType: getString(exif?.SensitivityType),
+    digitalZoomRatio: getNumber(exif?.DigitalZoomRatio),
+    contrast: getString(exif?.Contrast),
+    saturation: getString(exif?.Saturation),
+    sharpness: getString(exif?.Sharpness),
   }
 
   const datetime: DateTimeInfo = {
@@ -212,6 +220,7 @@ export function parseStandard(tags: ExpandedTags): {
     height: getFirstNumber(exif?.PixelYDimension) ?? getFirstNumber(exif?.ImageLength) ?? fileGroup?.['Image Height']?.value,
     orientation: getString(exif?.Orientation),
     colorSpace: getString(exif?.ColorSpace),
+    sceneType: getString(exif?.SceneType),
   }
 
   const gpsGroup = tags.gps

@@ -1,7 +1,12 @@
 import type { ExpandedTags } from 'exifreader'
+import type { Locale } from '../../i18n'
 import type { CameraInfo, GenericVendor, VendorData } from '../../types'
+import { parseCanonMakerNote } from './canon'
 import { parseFujiMakerNote } from './fuji'
 import { parseGenericMakerNote } from './generic'
+import { parseLeicaMakerNote } from './leica'
+import { parseNikonMakerNote } from './nikon'
+import { parsePanasonicMakerNote } from './panasonic'
 import { parseSonyMakerNote } from './sony'
 
 function normalizeMake(make?: string): string {
@@ -9,16 +14,10 @@ function normalizeMake(make?: string): string {
 }
 
 function detectGenericVendor(make: string): GenericVendor {
-  if (make.includes('NIKON'))
-    return 'nikon'
-  if (make.includes('PANASONIC'))
-    return 'panasonic'
   if (make.includes('OLYMPUS'))
     return 'olympus'
   if (make.includes('OM DIGITAL') || make.includes('OM SYSTEM'))
     return 'om'
-  if (make.includes('LEICA'))
-    return 'leica'
   if (make.includes('HASSELBLAD'))
     return 'hasselblad'
   if (make.includes('PHASE ONE'))
@@ -26,37 +25,78 @@ function detectGenericVendor(make: string): GenericVendor {
   return 'unknown'
 }
 
-export function parseVendor(tags: ExpandedTags, camera: CameraInfo): VendorData | undefined {
+export function parseVendor(tags: ExpandedTags, camera: CameraInfo, locale: Locale = 'en'): VendorData | undefined {
   const make = normalizeMake(camera.make)
+  const makerNote = (tags.exif as any)?.MakerNote?.value
 
-  if (make.includes('CANON') && tags.makerNotes) {
-    return {
-      vendor: 'canon',
-      makerNotes: tags.makerNotes as any,
+  // Canon
+  if (make.includes('CANON')) {
+    // Try parsing MakerNote first
+    const canon = parseCanonMakerNote(makerNote, locale)
+    if (canon)
+      return canon
+
+    // Fallback to exifreader's makerNotes
+    if (tags.makerNotes) {
+      return {
+        vendor: 'canon',
+        makerNoteTags: tags.makerNotes as any,
+      }
     }
   }
 
-  if ((make.includes('PENTAX') || make.includes('RICOH')) && tags.makerNotes) {
+  // Nikon
+  if (make.includes('NIKON')) {
+    const nikon = parseNikonMakerNote(makerNote, locale)
+    if (nikon)
+      return nikon
+  }
+
+  // Panasonic
+  if (make.includes('PANASONIC') || make.includes('LUMIX')) {
+    const panasonic = parsePanasonicMakerNote(makerNote, locale)
+    if (panasonic)
+      return panasonic
+  }
+
+  // Leica
+  if (make.includes('LEICA')) {
+    const leica = parseLeicaMakerNote(makerNote, locale)
+    if (leica)
+      return leica
+  }
+
+  // Fuji
+  if (make.includes('FUJIFILM') || make.includes('FUJI')) {
+    const fuji = parseFujiMakerNote(makerNote, locale)
+    if (fuji)
+      return fuji
+  }
+
+  // Sony
+  if (make.includes('SONY')) {
+    const sony = parseSonyMakerNote(makerNote, locale)
+    if (sony)
+      return sony
+  }
+
+  // Pentax (not Ricoh)
+  if (make.includes('PENTAX') && !make.includes('RICOH') && tags.makerNotes) {
     return {
       vendor: 'pentax',
       makerNotes: tags.makerNotes as any,
     }
   }
 
-  const makerNote = (tags.exif as any)?.MakerNote?.value
-
-  if (make.includes('FUJIFILM') || make.includes('FUJI')) {
-    const fuji = parseFujiMakerNote(makerNote)
-    if (fuji)
-      return fuji
+  // Ricoh
+  if (make.includes('RICOH') && tags.makerNotes) {
+    return {
+      vendor: 'ricoh',
+      makerNotes: tags.makerNotes as any,
+    }
   }
 
-  if (make.includes('SONY')) {
-    const sony = parseSonyMakerNote(makerNote)
-    if (sony)
-      return sony
-  }
-
+  // Generic fallback
   const genericTags = parseGenericMakerNote(makerNote)
   if (genericTags) {
     return {

@@ -1,9 +1,6 @@
 export type GenericVendor
-  = | 'nikon'
-    | 'panasonic'
-    | 'olympus'
+  = | 'olympus'
     | 'om'
-    | 'leica'
     | 'hasselblad'
     | 'phaseone'
     | 'unknown'

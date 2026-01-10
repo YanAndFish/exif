@@ -1,4 +1,6 @@
+import type { Locale } from '../../i18n'
 import type { SonyVendorData } from '../../types'
+import { translate } from '../../i18n'
 import { bytesToDataView, findEmbeddedTiffHeader, findLikelyIfdOffset, parseIfd, toHexTagId } from './tiff'
 
 const CREATIVE_STYLE: Record<string, string> = {
@@ -75,7 +77,7 @@ function getString(tag: unknown): string | undefined {
   return typeof tag === 'string' ? tag : undefined
 }
 
-export function parseSonyMakerNote(rawMakerNote: unknown): SonyVendorData | undefined {
+export function parseSonyMakerNote(rawMakerNote: unknown, locale: Locale = 'en'): SonyVendorData | undefined {
   if (!rawMakerNote || !Array.isArray(rawMakerNote))
     return undefined
 
@@ -117,11 +119,12 @@ export function parseSonyMakerNote(rawMakerNote: unknown): SonyVendorData | unde
   const pictureEffectCode = getNumber(pictureEffectTag?.value)
 
   const creativeStyleName = creativeStyleValue ? (CREATIVE_STYLE[creativeStyleValue] ?? creativeStyleValue) : undefined
+  const pictureEffectName = pictureEffectCode !== undefined ? PICTURE_EFFECT[pictureEffectCode] : undefined
 
   return {
     vendor: 'sony',
-    creativeStyle: creativeStyleValue ? { value: creativeStyleValue, name: creativeStyleName } : undefined,
-    pictureEffect: pictureEffectCode !== undefined ? { code: pictureEffectCode, name: PICTURE_EFFECT[pictureEffectCode] } : undefined,
+    creativeStyle: creativeStyleValue ? { value: creativeStyleValue, name: translate('sonyCreativeStyle', creativeStyleName, locale) } : undefined,
+    pictureEffect: pictureEffectCode !== undefined ? { code: pictureEffectCode, name: translate('sonyPictureEffect', pictureEffectName, locale) } : undefined,
     makerNoteTags,
   }
 }
