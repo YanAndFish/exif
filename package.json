@@ -1,6 +1,6 @@
 {
   "name": "@yafh/exif",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "packageManager": "pnpm@10.26.2",
   "description": "Image EXIF data reader",
   "author": "YanAndFish",
